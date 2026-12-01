@@ -91,7 +91,7 @@ after_install = "insights.migrate.after_migrate"
 after_migrate = "insights.migrate.after_migrate"
 after_app_install = "insights.migrate.after_app_install"
 
-after_request = ["insights.request_cleanup.after_request"]
+after_request = ["insights.request_cleanup.after_request", "insights.preview_key.keep_the_key_on_this_site"]
 
 fixtures = [
     {
@@ -164,7 +164,7 @@ doc_events = {
         "validate": "insights.permissions.validate_member_share",
     },
     # child tables of workbook members
-    ("Insights Dashboard Chart v3", "Has Role", "Insights Query Variable"): {
+    ("Insights Dashboard Chart v3", "Has Role", "Insights Query Variable", "Insights Alert Query"): {
         "validate": "insights.permissions.refuse_member_row_alone",
         "on_trash": "insights.permissions.refuse_member_row_alone",
     },
