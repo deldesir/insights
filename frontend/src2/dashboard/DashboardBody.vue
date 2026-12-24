@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from 'frappe-ui'
+import { Button, Skeleton } from 'frappe-ui'
 import { computed, ref, type Component } from 'vue'
 import { downloadImage } from '../helpers'
 import { resolveHref } from '../helpers/navigation'
@@ -52,19 +52,20 @@ const actions = computed(() => {
 	// While the owner rearranges the grid, there is nothing to re-run, and a PNG
 	// of half-placed cards is not useful.
 	const reading = !props.dashboard.builder?.editing
-	return [
-		reading ? { label: __('Refresh'), icon: 'refresh-cw', onClick: refresh } : null,
+	const actions: (DashboardAction | null)[] = [
+		reading ? { label: __('Refresh'), icon: 'lucide-refresh-cw', onClick: refresh } : null,
 		reading && !props.dashboard.failed
-			? { label: __('Export as PNG'), icon: 'download', onClick: exportImage }
+			? { label: __('Export as PNG'), icon: 'lucide-download', onClick: exportImage }
 			: null,
 		builderRoute
-			? { label: __('Edit'), icon: 'pencil', href: resolveHref(builderRoute) }
+			? { label: __('Edit'), icon: 'lucide-pencil', href: resolveHref(builderRoute) }
 			: null,
 		reading && props.dashboard.duplicate
-			? { label: __('Duplicate'), icon: 'copy', onClick: props.dashboard.duplicate }
+			? { label: __('Duplicate'), icon: 'lucide-copy', onClick: props.dashboard.duplicate }
 			: null,
 		...(props.dashboard.builder?.menuOptions || []),
-	].filter(Boolean) as DashboardAction[]
+	]
+	return actions.filter((action): action is DashboardAction => !!action)
 })
 
 // the scrolling box of cards, which is also what an export captures
@@ -102,8 +103,8 @@ const noAccessTitle = __("You don't have access to this dashboard")
 			:title="__('Could not load the dashboard. Refresh to try again.')"
 		/>
 
-		<div v-else-if="dashboard.loading" class="flex-1 p-4">
-			<div class="h-8 w-64 animate-pulse rounded-4 bg-surface-gray-2" />
+		<div v-else-if="dashboard.loading" class="flex-1 p-4" aria-busy="true">
+			<Skeleton class="h-8 w-64 rounded-4" />
 		</div>
 
 		<!-- The only scroller on the page. An empty dashboard keeps it, because a
