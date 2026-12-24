@@ -54,11 +54,13 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 | query.expression-column-named-like-function | A column named like a function, such as `day`, reads as the column where an expression uses it as a value, and as the function where it calls it. |
 | query.expression-date-diff | `date_diff` counts whole hours, minutes or seconds between two datetimes, and days between their dates. Weeks, months, quarters and years follow each database's own rule. |
 | query.expression-first-last-row | `is_first_row`, `is_last_row` and `filter_first_row` pick the end of each group in the order of their keys, and refuse a call with no key. A key wrapped in `asc()` or `desc()` keeps its own direction. |
+| query.expression-window-min-max | `min` and `max` with `group_by` give each row the smallest or largest value of its group, skipping nulls; a group of only nulls reads null. A filter or `order_by` keeps that meaning. |
 | query.expression-period-value | `previous_period_value`, `next_period_value` and `percentage_change` read the period a given number of grains away from the row's own, at the grain its date was summarized by or the one passed, and refuse a date with neither. A period with no row, a row with no date, and a change from zero read as null. |
 | query.expression-column-named-like-io | A column whose name starts like an I/O method, such as `from_plan`, reads as a column in an expression. |
 | query.summarize | A user groups rows by a dimension and aggregates measures. |
 | query.summarize-grain | A date dimension in a summarize groups at a grain, and a time column only at a clock grain. |
 | query.summarize-aggregations | A measure aggregates as sum, count, average, min, max or distinct count. |
+| query.summarize-row-count | Count of rows, `count()` and `count_if(condition)` count every row, also one whose first column is empty. With a column, they count its non-null values. |
 | query.summarize-currency-carried | A money measure carries its currency code beside it, hidden from column lists and exports. |
 | query.order-by | A user sorts the result by a column, ascending or descending. |
 | query.limit | A user caps the number of rows the query returns. |
@@ -189,6 +191,10 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 | charts.table-pin-column | A user pins a column so it stays visible while scrolling. |
 | charts.table-totals | A user adds a totals row or a totals column. |
 | charts.table-color-scale | A user colors cells by magnitude. |
+| charts.table-deviation-formatting | A user tints the cells of a Table column that sit clearly above or below the column's median or average, leaves the rest plain, and a reader sees why on hover. |
+| charts.table-data-bars | A user draws a bar beside each number of a Table column, scaled to the column's largest value. |
+| charts.table-change-from | A user prints a Table column's number with its change from another column the query returns, and that column leaves the grid. |
+| charts.table-blank-empty-cells | A user leaves a Table chart's missing numbers blank instead of printing them as 0. |
 | charts.table-conditional-formatting | A user adds a formatting rule to a Table chart and it reaches the column, or every pivoted column, it names. |
 | charts.table-header-sort | A user sorts a Table chart by clicking a column header, and the sort is saved to the chart. A reader who may read its rows sorts their own view without changing the chart. |
 | charts.table-record-link | A Table cell that names a desk document opens its form; every other cell stays a value. |
@@ -268,6 +274,7 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 | dashboard.item-layout-ids | Save gives an item with no grid cell, part of one or one the grid cannot read its type's size at the left, below the others; a Number chart gets one card's width. An item whose cell id an earlier item holds gets a new id. |
 | dashboard.reset-layout | A user discards unsaved layout changes. |
 | dashboard.rename | A user renames a dashboard. |
+| dashboard.duplicate | A user who may edit the workbook duplicates a dashboard in it; the copy shows the same charts, filters and layout. |
 | dashboard.refresh | A reader reloads a dashboard's chart data, with or without the cache. |
 | dashboard.card-follows-edits | A card re-renders after its chart's config or its query was edited while the dashboard was closed. |
 | dashboard.export-png | A user downloads a dashboard as a PNG. |
@@ -278,10 +285,10 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 | dashboard.list | A user browses dashboards, last opened first, and filters them by title, workbook, chart, data source or access. An admin also lists the dashboards nobody gave them. |
 | dashboard.list-view | A user switches the Dashboards page between cards and a list with the workbook list's columns; the page opens in the view that user picked last. |
 | dashboard.favorite | A user marks a dashboard as a favorite. |
-| dashboard.preview-image | A dashboard card shows a preview image, generated by a browser that opens only that dashboard with a one-time key. |
+| dashboard.preview-image | A dashboard card shows a preview image, generated by a browser that opens only that dashboard with a one-time key. The image stays after a chart or query on the dashboard changes, until an editor refreshes it or the dashboard's items change. |
 | dashboard.image | A user, or an agent on their behalf, gets an image of a whole dashboard as they see it: their own rows, under the filter values they send. Frappe without a whole-page capture refuses. |
 | dashboard.save-without-preview | A dashboard saves while the job queue is too full to take its preview job. |
-| dashboard.preview-same-rows | A dashboard shows its preview only while every reader sees the same rows: nobody but its owner may open it, or each chart on it runs as its owner or reads no site table, no table with a Table Restriction and no script. Such a chart's preview shows only to a reader who may read its tables. A preview drawn before a chart or query on the dashboard changed shows to nobody. Elsewhere it shows a placeholder. |
+| dashboard.preview-same-rows | A dashboard shows its preview only while every reader sees the same rows: nobody but its owner may open it, or each chart on it runs as its owner or reads no site table, no table with a Table Restriction and no script. Such a chart's preview shows only to a reader who may read its tables. Elsewhere it shows a placeholder. |
 | dashboard.open-workbook | A reader with access opens the dashboard's workbook. |
 | dashboard.route | A dashboard gets a unique route from its title. A route a user sets stays after a rename, and a cleared route is made again. |
 | dashboard.shipped-read-only | A dashboard an app ships is read-only outside developer mode, even to its owner. |
@@ -309,6 +316,7 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 | workbook.home-recent | The workbook list puts the workbook modified last first. |
 | workbook.open-in-desk | An admin opens a workbook in Desk. A chart goes to desk through Show in Desk. |
 | workbook.read-only-shield | A viewer sees the workbook marked read-only. |
+| workbook.refused-action | An action on a query, chart or dashboard that the server refuses shows the reason as one toast, and the console reports no uncaught error. |
 
 ## standard
 
@@ -344,6 +352,7 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 | shared.missing-link | A link to a chart that cannot be read says so instead of loading forever. |
 | shared.currency-for-guest | A visitor sees amounts in the site's currency symbol. |
 | shared.read-once | Several cards showing one chart under the same filters ask the server once. |
+| shared.guest-rate-limit | A visitor's reads are rate limited by IP. A signed-in reader gets ten times the limit, counted per user where Frappe can. The server's image browser is not counted. |
 
 ## desk
 
@@ -371,6 +380,7 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 | data-source.connect-postgres | A user connects a PostgreSQL database, naming a schema. |
 | data-source.connect-clickhouse | A user connects a ClickHouse database. |
 | data-source.connect-duckdb | A user connects a DuckDB file by URL. |
+| data-source.local-file-in-private-files | A local DuckDB or SQLite source opens only a file inside the site's private files; a name that leads out is refused before anything is opened. |
 | data-source.test-connection | A user tests a new connection before adding it and the result reports. |
 | data-source.ssl | A user encrypts a connection, and a CA certificate turns encryption into verification. |
 | data-source.connection-error-detail | A failed connection tells everyone it failed and only whoever may edit the source why. |
@@ -543,6 +553,7 @@ One row per thing a user can do or rely on. Slugs are `<area>.<feature>` in the 
 
 | Slug | Feature |
 |---|---|
+| tooling.request-imports | Opening another Frappe app leaves Insights' analytics libraries unloaded until they are needed. |
 | tooling.workbook-skill-verify | The workbook skill's verify step reads a chart config the way the app does, so an agent authoring over the API is told what it got wrong. |
 | tooling.feature-coverage | The coverage table is generated from the `@feature` directives on the tests, and CI fails when a test has none or names a slug the feature list does not. |
 | tooling.e2e-seeding | An e2e test gets a seeded workbook, chart and viewer over REST before the browser opens. |
